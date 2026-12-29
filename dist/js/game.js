@@ -4048,13 +4048,33 @@ function trace(g,a,x,y,w,h,color,thick,f=1){
  for(let j=0;j<=96;j++){let u=Math.min(last,j/96);g[j?'lineTo':'moveTo'](x+u*w,y+(1-at(a,u))*h);if(u===last)break}
  g.strokeStyle=color;g.lineWidth=thick;g.stroke();
 }
+// Only the background is shared. Coordinates are CSS pixels, so the current
+// canvas transform also handles a scale change without a new path.
+let padDots=null;
+function drawPadDots(w,h){
+ if(typeof Path2D!=='function'){
+  paintDots(w,h,(x,y)=>pen.fillRect(x,y,1.6,1.6));
+  return
+ }
+ if(!padDots||padDots.w!==w||padDots.h!==h){
+  const path=new Path2D();
+  paintDots(w,h,(x,y)=>path.rect(x,y,1.6,1.6));
+  padDots={w,h,path}
+ }
+ pen.fill(padDots.path)
+}
+function paintDots(w,h,draw){
+ for(let x=w/2-Math.floor(w/40)*20;x<w;x+=20){
+  for(let y=h/2-Math.floor(h/40)*20;y<h;y+=20)if(x>4&&y>4)draw(x,y)
+ }
+}
 function pitchBoard(active=-1,frac=0){
  if(!exampleBox.hidden)return;
  const w=pad.clientWidth||300,h=pad.clientHeight||155,d=Math.min(3,window.devicePixelRatio||1);
  if(pad.width!==Math.round(w*d)||pad.height!==Math.round(h*d)){pad.width=Math.round(w*d);pad.height=Math.round(h*d)}
  pen.setTransform(d,0,0,d,0,0);pen.clearRect(0,0,w,h);
  pen.fillStyle='#ffffff20';
- for(let x=w/2-Math.floor(w/40)*20;x<w;x+=20)for(let y=h/2-Math.floor(h/40)*20;y<h;y+=20) if(x>4&&y>4)pen.fillRect(x,y,1.6,1.6);
+ drawPadDots(w,h);
  const tint=colors[edit<0?0:edit];
  $('tip').hidden=!!drag||edit<0||active>=0||!!study;$('now').hidden=!drag;
  $('sequence').hidden=edit!==-1||!!drag;
@@ -4183,6 +4203,7 @@ function cancelDraw(){
 }
 function endRun(keepFrame=false){
  const prior=run;job++;stopFile(prior);
+ if(prior?.cueTimer!==undefined)window.clearTimeout(prior.cueTimer);
  if(animFrame)cancelAnimationFrame(animFrame);animFrame=0;
  for(const item of nodesOn){
   item.s.onended=null;
@@ -4506,6 +4527,30 @@ function frame(t,pose=null){
  let f=custom?t/Math.max(.01,custom.dur):t/Math.max(4.4,run?.until||0);
  $('bar').style.transform='scaleX('+lim(f)+')';
 }
+function showWord(r,index){
+ if(r.shown===index)return;
+ r.shown=index;
+ nodes.forEach((node,i)=>node.classList.toggle('saying',index===i));
+ $('cap').hidden=!r.video||index<0;
+ if(index>=0){$('cap').textContent=W[index]+(index===2?'!':'');$('cap').style.color=colors[index]}
+}
+// A short word can fit between two slow 3D frames. Wake only at a word
+// boundary and read the playback clock again, including its output delay.
+// A delayed callback must never replay an old cue or start another sound.
+function followCaptions(r){
+ if(run!==r||r.wait||job!==r.token||document.hidden||!root.isConnected)return;
+ const t=r.media?(voicePlayer.ended?r.until:voicePlayer.currentTime):heardTime(r.ac,r,performance.now())-r.begin;
+ let index=-1,next;
+ for(const n of r.notes){
+  if(t<n.time){next=n.time;break}
+  if(t<n.time+n.dur){index=n.i;next=n.time+n.dur;break}
+ }
+ showWord(r,index);
+ if(next!==undefined){
+  const delay=Math.max(12,Math.ceil(1000*(next-t)));
+  r.cueTimer=window.setTimeout(()=>followCaptions(r),delay)
+ }
+}
 function tick(){
  if(!run)return;if(root.isConnected===false||document.hidden){endRun();return}
  const r=run;
@@ -4539,9 +4584,7 @@ function tick(){
   }
  }
  if(index!==r.last){
-  r.last=index;nodes.forEach((node,i)=>node.classList.toggle('saying',index===i));
-  $('cap').hidden=!r.video||index<0;
-  if(index>=0){$('cap').textContent=W[index]+(index===2?'!':'');$('cap').style.color=colors[index]}
+  r.last=index;showWord(r,index);
   if(!drag)pitchBoard(index,frac);
  }else if(index>=0&&!drag)pitchBoard(index,frac);
  // The media clock can reach the duration before buffered audio has left the device.
@@ -4662,6 +4705,7 @@ async function play(kind,solo=-1,take=null,follow=false,route='auto',retried=fal
    preferMedia=media;
   }
   r.start=r.moved=performance.now();r.wait=false;
+  if(video&&speech&&window.setTimeout)followCaptions(r);
   // The drawing frame drives feedback until lift. A late decoder can also
   // finish opening after lift, in which case it joins normal playback.
   if(touch&&drag===touch){liveWord(touch,minVoiceMs);return}
