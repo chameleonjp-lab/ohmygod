@@ -4126,8 +4126,8 @@ function show(){
  $('plot').classList.toggle('overview',edit===-1);
  for(let i=0;i<3;i++)$('tag'+i).textContent=parts[i]?W[i]+' '+parts[i].dur.toFixed(2)+'s':'';
  $('pad').setAttribute('aria-label',edit<0?'作った3語の声の高さ。単語を選ぶと描き直せます。':W[edit]+' をなぞるか長押し。上は高い声、下は低い声。長く触れると声が伸びます。止めたままでも作れます。速く払うと強い声に変わります。');
- $('listen').textContent=run&&(run.kind!=='one'||run.follow)?'Ⅱ　停止':ready?'▶　通して聞く':count?'▶　声を聞く':'▶ 見本を聞く';
- const playing=run&&(run.video||run.follow);
+ $('listen').textContent=run&&(run.kind!=='one'||finishingLine())?'Ⅱ　停止':ready?'▶　通して聞く':count?'▶　声を聞く':'▶ 見本を聞く';
+ const playing=run&&(run.video||finishingLine());
  $('screen').textContent=playing?'Ⅱ 停止':'▶ 声つき';
  $('screen').setAttribute('aria-label',playing?'映像を止める':'声つきで映像を再生');
  $('soundRoute').hidden=!canPlayFile();
@@ -4142,11 +4142,15 @@ function inputSource(){
  const anchor=parts.find((p,i)=>i!==edit&&p?.data?.sync)??parts[edit];
  return anchor?.data?.sync?.source??study?.source??0
 }
+// Only consecutive pad entries share a queue. Replays, undo, cancellation
+// and scene changes discard it together with the current playback object.
+function finishingLine(){return run?.follow||run?.queue?.some(q=>q.follow)}
 // Use the ordinary single-word player once per stroke. No vowel loop, silent
 // pre-roll or second attack on lift. The completed curve belongs to the movie.
 function liveWord(a,ms){
  if(!a.live||document.hidden||(!a.moved&&ms<minVoiceMs))return;
  if(!a.preview){
+  if(run?.queue)return;
   play('one',edit,null,false,'auto',false,a);
   return
  }
@@ -4186,7 +4190,7 @@ function endRun(keepFrame=false){
  }
  nodesOn=[];run=null;if(!film.paused)film.pause();
  $('sampleWord').hidden=true;
- if(!keepFrame&&prior&&!prior.direct&&prior.speech&&!custom&&which>=0&&(prior.last>=0||G3&&!renderer)&&!document.hidden)drawMovie(timeMovie);
+ if(!keepFrame&&prior&&!prior.direct&&prior.speech&&(!prior.queue||prior.posed)&&!custom&&which>=0&&(prior.last>=0||G3&&!renderer)&&!document.hidden)drawMovie(timeMovie);
  $('cap').hidden=true;nodes.forEach(n=>n.classList.remove('saying'));
  $('screen').textContent='▶ 声つき';$('screen').setAttribute('aria-label','声つきで映像を再生');
 }
@@ -4277,7 +4281,7 @@ function audioFailure(r){
   return
  }
  if(retry){
-  play(r.kind,r.solo,r.take,r.follow,next,true);
+  play(r.kind,r.solo,r.take,r.follow,next,true,null,r.queue);
   return
  }
  show();
@@ -4301,7 +4305,7 @@ function startWeb(r,ac){
   const {s,g}=node(n.data,r.volume);
   n.source=s;
   if(r.live)n.gain=g;
-  if(r.follow||r.live)s.onended=()=>{
+  if(r.follow||r.queue)s.onended=()=>{
    if(run!==r||job!==r.token)return;
    r.endedAt=ac.currentTime;
    if(r.live)r.until=Math.max(0,r.endedAt-r.begin)
@@ -4528,21 +4532,26 @@ function tick(){
    $('sampleWord').hidden=index<0;
    if(index>=0){$('sampleWord').textContent=W[index]+(index===2?'!':'');$('sampleWord').style.color=colors[index]}
   }
- }else if(!custom&&(index>=0||r.last>=0)&&(r.last!==index||index>=0&&Math.abs(t-r.drawn)>.014)){
+ }else if(!custom&&!drag&&!r.queue?.length&&(!r.queue||drawCost<=75)&&(index>=0||r.last>=0)&&(r.last!==index||index>=0&&Math.abs(t-r.drawn)>.014)){
   // A word preview moves just the speaker's mouth on the current still.
   if(!busy||r.last!==index||Math.abs(t-r.drawn)>.1){
-   drawMovie(timeMovie,pose);r.drawn=t
+   drawMovie(timeMovie,pose);r.drawn=t;r.posed=index>=0
   }
  }
  if(index!==r.last){
   r.last=index;nodes.forEach((node,i)=>node.classList.toggle('saying',index===i));
   $('cap').hidden=!r.video||index<0;
   if(index>=0){$('cap').textContent=W[index]+(index===2?'!':'');$('cap').style.color=colors[index]}
-  pitchBoard(index,frac);
- }else if(index>=0)pitchBoard(index,frac);
+  if(!drag)pitchBoard(index,frac);
+ }else if(index>=0&&!drag)pitchBoard(index,frac);
  // The media clock can reach the duration before buffered audio has left the device.
  // Wait for the end event so short syllables are not cut off by clearing src.
- const complete=r.media?finished:t>=r.until&&(!r.live||r.endedAt!==undefined||t>r.until+1.15);
+ const complete=r.media?finished:t>=r.until&&(!r.queue||r.endedAt!==undefined||t>r.until+1.15);
+ if(complete&&r.queue?.length){
+  const {i,follow,take}=r.queue.shift();
+  play('one',i,take,follow,'auto',false,null,r.queue);
+  return
+ }
  if(r.follow&&complete){
   if(!r.media&&clock.state!=='running'){audioFailure(r);return}
   if(r.media&&r.endedAt===undefined)r.endedAt=now/1000;
@@ -4570,8 +4579,11 @@ function tick(){
  }
  animFrame=requestAnimationFrame(tick);
 }
-async function play(kind,solo=-1,take=null,follow=false,route='auto',retried=false,touch=null){
- if(!touch){cancelDraw();endRun();warn()}
+async function play(kind,solo=-1,take=null,follow=false,route='auto',retried=false,touch=null,queue=null){
+ if(!touch){
+  if(!queue)cancelDraw();
+  endRun(!!queue);warn()
+ }
  let direct=kind==='example'||(kind==='demo'&&$('direct').checked);
  const token=job,speech=kind!=='watch';
  let video=kind==='full'||kind==='scene'||kind==='watch'||(kind==='demo'&&!direct);
@@ -4579,11 +4591,13 @@ async function play(kind,solo=-1,take=null,follow=false,route='auto',retried=fal
  if(media)playbackSession();
  const ac=speech&&!media?unlock():null;
  const r=run={kind,take,solo,follow,token,speech,video,direct,media,ac,retried,wait:true,last:-2,notes:[],until:0,drawn:-1};
+ r.queue=queue??(touch?[]:null);
+ if(touch)r.take=scenes[roleIndex()].takes[touch.version];
  if(touch){r.live=true;touch.preview=r}
  if(speech&&!media&&!ac){audioFailure(r);return}
  if(video)requestCinema();
  if(direct&&!cinemaRequested)stillForSample();
- const line=touch?toDemo(scenes[roleIndex()].takes[touch.version]):take?toDemo(take):parts;
+ const line=r.take?toDemo(r.take):parts;
  // Tracing changes the actual recorded words. Its cue still belongs to the
  // example, so the reaction and the edit begin on the same frame.
  const cueTake=kind==='full'&&!custom&&!take&&study?study:take;
@@ -4657,10 +4671,12 @@ async function play(kind,solo=-1,take=null,follow=false,route='auto',retried=fal
   show();tick()
  }catch(e){if(token===job)audioFailure(r)}
 }
-function commitPart(p,preview=null){
+function commitPart(p,stroke=null){
  if(edit<0||!p)return;
+ const preview=stroke?.preview;
  const continuing=preview&&preview===run;
- if(!continuing)endRun();
+ const waiting=stroke&&!continuing&&run?.queue;
+ if(!continuing&&!waiting)endRun();
  warn();
  const i=edit;
  saved.push({i,part:parts[i]});if(saved.length>24)saved.shift();
@@ -4670,12 +4686,17 @@ function commitPart(p,preview=null){
  setWord(parts.indexOf(null));
  const follow=edit<0;
  if(continuing)preview.follow=follow;
+ // A fast gesture still auditions the original take, even if its move
+ // landed between frames. Only the finished movie uses the drawn lengths.
+ const take=stroke?.live?scenes[roleIndex()].takes[stroke.version]:null;
+ if(waiting)waiting.push({i,follow,take});
  show();
  if(follow)msg('3語そろいました。映像に合わせて再生します。');
  else msg(W[i]+'　'+p.dur.toFixed(2)+'秒'+(study?' ・ 強さ '+Math.round(100*p.energy):'')+'　次は「'+W[edit]+'」');
+ if(waiting)return;
  if(continuing){
   if(!preview.wait)tick()
- }else play('one',i,null,follow)
+ }else play('one',i,take,follow,'auto',false,null,stroke?[]:null)
 }
 function fresh(){
  cancelDraw();endRun();parts=[null,null,null];saved=[];study=null;setWord(0);warn();show();msg('上下で高さを変え、左右に速く払うと強い声に。');
@@ -4768,7 +4789,10 @@ pad.addEventListener('pointerdown',e=>{
  if(!exampleBox.hidden||drag||e.isPrimary===false||e.button>0||edit<0||document.hidden)return;
  if(!pad.clientWidth||!pad.clientHeight||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;
  const started=performance.now();
- e.preventDefault();endRun(true);
+ e.preventDefault();
+ // A new stroke may arrive before the previous consonant even starts.
+ // Accept its points immediately without stopping a committed word.
+ if(!run?.queue)endRun(true);
  if(preferMedia&&canPlayFile())playbackSession();
  else unlock();
  show();warn();
@@ -4813,7 +4837,7 @@ pad.addEventListener('pointerup',e=>{
    const original=study.words[edit][0];
    if(Math.abs(p.dur-original)<=.016+.06*original){p.freeDur=a.freeMs?voiceSeconds(a.freeMs):p.dur;p.dur=original}
   }
-  commitPart(p,a.preview)
+  commitPart(p,a)
  }else{
   if(a.preview&&a.preview===run)endRun(true);
   msg('少しなぞるか、0.19秒以上押してください。');pitchBoard()
@@ -4855,11 +4879,11 @@ $('soundRoute').onclick=()=>{
  quickVoice(useFile?'file':'web');
 };
 $('listen').onclick=()=>{
- if(run&&(run.kind!=='one'||run.follow)){endRun();show();msg('再生を止めました。');return}
+ if(run&&(run.kind!=='one'||finishingLine())){endRun();show();msg('再生を止めました。');return}
  if(parts.every(Boolean)){setWord(-1);play('full')}else quickVoice();
 };
 $('screen').onclick=()=>{
- if(run&&(run.video||run.follow)){
+ if(run&&(run.video||finishingLine())){
   endRun();show();msg('再生を止めました。');
   if(!exampleBox.hidden)$('demoInfo').textContent='声の例を選ぶと再生します'
  }else playScene()
@@ -4952,8 +4976,8 @@ cue.oninput=()=>{
  try{if(Math.abs(film.currentTime-(+cue.value))>.003){shieldFilm(+cue.value);film.currentTime=+cue.value}frame(+cue.value)}catch(e){}
  msg('この場面で「Oh」が始まります。');
 };
-function out(){const interrupted=run&&run.follow;cancelDraw();endRun();closeSound(true);show();if(interrupted)msg('「通して聞く」で映像を再生できます。');if(!exampleBox.hidden)$('demoInfo').textContent='声の例を選ぶと再生します';else if(!interrupted)msg('再生ボタンかスワイプで声を聞けます。')}
-window.addEventListener('blur',()=>{if(run&&run.follow)out();else cancelDraw()});
+function out(){const interrupted=finishingLine();cancelDraw();endRun();closeSound(true);show();if(interrupted)msg('「通して聞く」で映像を再生できます。');if(!exampleBox.hidden)$('demoInfo').textContent='声の例を選ぶと再生します';else if(!interrupted)msg('再生ボタンかスワイプで声を聞けます。')}
+window.addEventListener('blur',()=>{if(finishingLine())out();else cancelDraw()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)out();else if(!custom&&!run)drawMovie(timeMovie)});
 window.addEventListener('pagehide',out);window.addEventListener('pageshow',()=>{if(!custom&&!run)drawMovie(timeMovie)});
 if(window.ResizeObserver){const observer=new ResizeObserver(()=>{
