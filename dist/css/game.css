@@ -198,6 +198,7 @@ body{margin:0;background:#161624;padding-top:env(safe-area-inset-top)}
 #omgplay .transport{position:relative;flex:1;min-width:20px}
 #omgplay .seek{width:100%;background:#ffffff38}
 #omgplay .transport #cap{top:50%;left:50%;padding:2px 9px;transform:translate(-50%,-50%) rotate(-4deg);font-size:clamp(21px,6.3cqw,28px);background:#202034;text-shadow:none;-webkit-text-stroke:0}
+#omgplay .transport #cap.phrase{max-width:none;white-space:nowrap;padding:3px 1px;font:800 italic clamp(11px,3.4cqw,16px)/1.25 system-ui,sans-serif;transform:translate(-50%,-50%);letter-spacing:-.04em}
 #omgplay .brief{margin:7px 0 9px}
 #omgplay .plotbox{height:clamp(138px,min(49cqw,calc(100svh - min(52cqw,304px) - 349px)),214px)}
 @media(max-height:690px){

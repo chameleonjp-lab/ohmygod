@@ -4527,12 +4527,18 @@ function frame(t,pose=null){
  let f=custom?t/Math.max(.01,custom.dur):t/Math.max(4.4,run?.until||0);
  $('bar').style.transform='scaleX('+lim(f)+')';
 }
-function showWord(r,index){
- if(r.shown===index)return;
- r.shown=index;
+function showWord(r,index,t){
+ // With very long frames even a timer can miss a whole word. Keep the
+ // line readable without playing the sound again or delaying the film.
+ const phrase=!!r.slowLine&&t>=r.lineFrom&&t<r.lineTo;
+ if(r.shown===index&&r.phrase===phrase)return;
+ r.shown=index;r.phrase=phrase;
  nodes.forEach((node,i)=>node.classList.toggle('saying',index===i));
- $('cap').hidden=!r.video||index<0;
- if(index>=0){$('cap').textContent=W[index]+(index===2?'!':'');$('cap').style.color=colors[index]}
+ const cap=$('cap');
+ cap.classList.toggle('phrase',phrase);
+ cap.hidden=!r.video||(!phrase&&index<0);
+ if(phrase){cap.textContent='Oh My God!';cap.style.color='var(--paper)'}
+ else if(index>=0){$('cap').textContent=W[index]+(index===2?'!':'');$('cap').style.color=colors[index]}
 }
 // A short word can fit between two slow 3D frames. Wake only at a word
 // boundary and read the playback clock again, including its output delay.
@@ -4545,7 +4551,11 @@ function followCaptions(r){
   if(t<n.time){next=n.time;break}
   if(t<n.time+n.dur){index=n.i;next=n.time+n.dur;break}
  }
- showWord(r,index);
+ showWord(r,index,t);
+ if(r.slowLine){
+  if(t<r.lineFrom)next=r.lineFrom;
+  else if(t<r.lineTo&&next===undefined)next=r.lineTo
+ }
  if(next!==undefined){
   const delay=Math.max(12,Math.ceil(1000*(next-t)));
   r.cueTimer=window.setTimeout(()=>followCaptions(r),delay)
@@ -4570,6 +4580,13 @@ function tick(){
  const pose=voicePose(r.notes,t);if(which>=0&&r.video&&r.speech)pose.acting=performanceAt(r.notes,t);
  const index=pose.word,frac=pose.phase,tm=Math.max(0,t);
  if(r.video){
+  if(!custom&&r.cueTimer!==undefined&&!r.slowLine&&r.notes.length===3&&
+     (frameDelay>140||drawCost>100||now-r.start>140&&r.last===-2)){
+   r.slowLine=true;
+   r.lineFrom=r.notes[0].time-.42;
+   r.lineTo=r.notes[2].time+r.notes[2].dur+.28
+  }
+  showWord(r,index,t);
   if(custom)frame(film.currentTime);
   else if(tm>0&&t<r.until&&(index!==r.last||Math.abs(timeMovie-tm)>(busy?.05:.014)))frame(tm,pose);
  }else if(r.direct){
@@ -4584,7 +4601,7 @@ function tick(){
   }
  }
  if(index!==r.last){
-  r.last=index;showWord(r,index);
+  r.last=index;if(!r.video)showWord(r,index,t);
   if(!drag)pitchBoard(index,frac);
  }else if(index>=0&&!drag)pitchBoard(index,frac);
  // The media clock can reach the duration before buffered audio has left the device.

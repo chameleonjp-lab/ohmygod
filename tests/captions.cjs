@@ -7,7 +7,7 @@ const {open,next}=Function('require','__dirname',shared+'return {open,next}')(re
 async function check(media){
  const u=open(),{el,win,state,tick}=u;
  if(media)win.AudioContext=undefined;
- let t=0,id=0,shown=0;
+ let t=0,id=0,shown=0,lines=0;
  const pending=new Map();
  win.setTimeout=(fn,ms)=>{
   assert(ms>=1&&Number.isFinite(ms));pending.set(++id,{at:t+ms,fn});assert.equal(pending.size,1);
@@ -40,7 +40,21 @@ async function check(media){
     assert.equal(el('cap').textContent,['Oh','My','God!'][n.i]);shown++
    }
    advance(2000);assert(el('cap').hidden);assert.equal(pending.size,0);
-   el('screen').click();assert(!state().run)
+   el('screen').click();assert(!state().run);
+   // A blocked main thread also delays setTimeout. Skip more than a
+   // syllable, then check the whole phrase and immediate cancellation.
+   t=0;opt.click();await next();
+   const slow=state().run;
+   if(!media)Object.defineProperty(slow.ac,'currentTime',{configurable:true,get:()=>t/1000});
+   const first=slow.notes[0];
+   t=(slow.begin+first.time+first.dur+.04)*1000;
+   if(media)u.media.currentTime=t/1000;
+   slow.lastTick=-1000;
+   tick(.21);
+   assert.equal(el('cap').textContent,'Oh My God!');
+   assert(!el('cap').hidden&&slow.phrase);lines++;
+   el('screen').click();
+   assert.equal(pending.size,0);assert(el('cap').hidden)
   }
   el('hear').click();
   el('screen').click();await next();
@@ -50,6 +64,6 @@ async function check(media){
   tick(.005);
  }
  assert.equal(shown,108);
- return shown
+ assert.equal(lines,36);return {shown,lines}
 }
 (async()=>{console.log({web:await check(false),media:await check(true)})})().catch(e=>{console.error(e);process.exitCode=1});
