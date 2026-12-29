@@ -6,15 +6,15 @@ const lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 function smooth(a,b,v){let u=lim((v-a)/(b-a));return u*u*(3-2*u)}
 function at(a,u){const j=lim(u)*(a.length-1),i=Math.floor(j);return mix(a[i],a[Math.min(i+1,a.length-1)],j-i)}
 const scenes=[
-{"name":"ねことケーキ","mood":"顔にクリーム！","cue":1.58,"desc":"ケーキに手を伸ばしたねこ。いちごが飛び、クリームが顔に！焼きたてのケーキを見守るパティシエに声をつける。","takes":[{"name":"クリームが飛んだ","hint":"Oh を跳ね上げ、最後は一気に下げる","words":[[0.2,0.43,0.73,0.88],[0.25,0.79,0.69,0.58],[0.46,0.74,0.84,0.32]],"lead":1.88,"source":0,"gaps":[0.006,0.006]},{"name":"うそ、私の顔に？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.2,0.56,0.64,0.74],[0.27,0.79,0.67,0.6],[0.46,0.41,0.43,0.88]],"lead":2.12,"source":1,"gaps":[0.006,0.006]},{"name":"ねこを見てため息","hint":"Oh を長めに、少しずつ低く","words":[[0.59,0.6,0.44,0.21],[0.25,0.39,0.32,0.27],[0.48,0.34,0.25,0.14]],"lead":2.03,"source":2,"gaps":[0.32,0.006]},{"name":"何が起きたの","hint":"3語を区切って、最後を強く","words":[[0.37,0.73,0.46,0.27],[0.44,0.58,0.3,0.2],[0.4,0.66,0.58,0.34]],"lead":1.72,"source":3,"gaps":[0.23,0.32]}],"speaker":"パティシエ"},
-{"name":"真夜中の牧場","mood":"牛が浮いてる！","cue":1.72,"desc":"牧場に宇宙船が現れ、光の中を牛が浮かび上がる。宇宙船を見上げる牧場主に声をつける。","takes":[{"name":"牛が浮いた！","hint":"Oh を跳ね上げ、最後は一気に下げる","words":[[0.19,0.43,0.73,0.88],[0.27,0.79,0.69,0.58],[0.41,0.74,0.84,0.32]],"lead":1.72,"source":0,"gaps":[0.006,0.006]},{"name":"見間違い？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.53,0.48,0.54],[0.19,0.47,0.47,0.49],[0.39,0.41,0.43,0.88]],"lead":1.95,"source":1,"gaps":[0.006,0.006]},{"name":"目で追いかける","hint":"Oh を長めに、少しずつ低く","words":[[0.45,0.6,0.44,0.21],[0.33,0.39,0.32,0.27],[0.55,0.34,0.25,0.14]],"lead":1.79,"source":2,"gaps":[0.006,0.006]},{"name":"ゆっくり二度見","hint":"3語を区切って、最後を強く","words":[[0.38,0.42,0.3,0.36],[0.48,0.87,0.5,0.15],[0.43,0.3,0.23,0.17]],"lead":1.87,"source":3,"gaps":[0.32,0.32]}],"speaker":"牧場主"},
-{"name":"最後のひとくち","mood":"カニに取られた！","cue":1.55,"desc":"ビーチでアイスがコーンから落ち、カニが持っていく。アイスを持っていた海辺の旅行者に声をつける。","takes":[{"name":"アイスが落ちた","hint":"Oh を跳ね上げ、最後は一気に下げる","words":[[0.22,0.43,0.73,0.88],[0.31,0.79,0.69,0.58],[0.57,0.74,0.84,0.32]],"lead":1.54,"source":0,"gaps":[0.006,0.006]},{"name":"持っていくの？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.64,0.73,0.74],[0.25,0.71,0.52,0.49],[0.46,0.41,0.43,0.88]],"lead":1.82,"source":1,"gaps":[0.006,0.006]},{"name":"最後のひとくちが…","hint":"Oh を長めに、少しずつ低く","words":[[0.5,0.6,0.44,0.21],[0.37,0.39,0.32,0.27],[0.64,0.34,0.25,0.14]],"lead":1.68,"source":2,"gaps":[0.006,0.006]},{"name":"カニを見送る","hint":"3語を区切って、最後を強く","words":[[0.47,0.65,0.35,0.26],[0.55,0.59,0.35,0.2],[0.49,0.66,0.58,0.34]],"lead":1.59,"source":3,"gaps":[0.21,0.17]}],"speaker":"海辺の旅行者"},
-{"name":"波の向こう","mood":"すぐ横にクジラ！","cue":1.5,"desc":"小さなヨットの横で、巨大なクジラが海面から飛び出す。船からクジラを見つけた船長に声をつける。","takes":[{"name":"すぐ横にクジラ","hint":"Oh を跳ね上げ、最後は一気に下げる","words":[[0.19,0.43,0.73,0.88],[0.26,0.79,0.69,0.58],[0.42,0.74,0.84,0.32]],"lead":1.5,"source":0,"gaps":[0.006,0.006]},{"name":"まだ大きくなる？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.2,0.43,0.45,0.49],[0.28,0.66,0.68,0.73],[0.44,0.41,0.43,0.88]],"lead":1.64,"source":1,"gaps":[0.006,0.006]},{"name":"波に揺られて","hint":"Oh を長めに、少しずつ低く","words":[[0.54,0.6,0.44,0.21],[0.32,0.39,0.32,0.27],[0.49,0.34,0.25,0.14]],"lead":1.97,"source":2,"gaps":[0.006,0.006]},{"name":"大きさに絶句","hint":"3語を区切って、最後を強く","words":[[0.33,0.86,0.87,0.87],[0.38,0.41,0.41,0.52],[0.36,0.87,0.87,0.87]],"lead":1.68,"source":3,"gaps":[0.32,0.3]}],"speaker":"船長"},
-{"name":"帽子の中には","mood":"まだ出てくる？","cue":1.6,"desc":"シルクハットから、大きなウサギと小さな仲間が飛び出す。自分の手品に驚くマジシャンに声をつける。","takes":[{"name":"ウサギが出た！","hint":"Oh を跳ね上げ、最後は一気に下げる","words":[[0.2,0.43,0.73,0.88],[0.34,0.79,0.69,0.58],[0.58,0.74,0.84,0.32]],"lead":1.62,"source":0,"gaps":[0.006,0.006]},{"name":"まだ増えるの？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.68,0.62,0.66],[0.22,0.71,0.59,0.49],[0.52,0.41,0.43,0.88]],"lead":2.24,"source":1,"gaps":[0.006,0.006]},{"name":"手品師もびっくり","hint":"Oh を長めに、少しずつ低く","words":[[0.45,0.6,0.44,0.21],[0.27,0.39,0.32,0.27],[0.63,0.34,0.25,0.14]],"lead":1.79,"source":2,"gaps":[0.006,0.006]},{"name":"一匹ずつ数える","hint":"3語を区切って、最後を強く","words":[[0.51,0.61,0.36,0.17],[0.59,0.41,0.26,0.13],[0.49,0.66,0.58,0.34]],"lead":1.88,"source":3,"gaps":[0.32,0.32]}],"speaker":"マジシャン"},
-{"name":"逃げるおすし","mood":"おすしが走った！","cue":1.45,"desc":"お箸が近づくと、サーモンのおすしが足を出して逃げる。逃げるおすしを見送るお客さんに声をつける。","takes":[{"name":"走り出した！","hint":"Oh を跳ね上げ、最後は一気に下げる","words":[[0.19,0.43,0.73,0.88],[0.24,0.79,0.69,0.58],[0.43,0.74,0.84,0.32]],"lead":1.45,"source":0,"gaps":[0.006,0.02]},{"name":"おすしが走るの？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.67,0.68,0.7],[0.23,0.67,0.58,0.56],[0.36,0.41,0.43,0.88]],"lead":1.69,"source":1,"gaps":[0.006,0.01]},{"name":"箸が止まる","hint":"Oh を長めに、少しずつ低く","words":[[0.47,0.6,0.44,0.21],[0.33,0.39,0.32,0.27],[0.45,0.34,0.25,0.14]],"lead":1.72,"source":2,"gaps":[0.15,0.03]},{"name":"目で追いかける","hint":"3語を区切って、最後を強く","words":[[0.35,0.66,0.45,0.32],[0.44,0.59,0.38,0.29],[0.36,0.66,0.58,0.34]],"lead":1.49,"source":3,"gaps":[0.18,0.3]}],"speaker":"お客さん"},
-{"name":"屋根裏の気配","mood":"何かいる…","cue":1.69,"desc":"古い屋敷の扉が開き、おばけが勢いよくこちらに飛んでくる。おばけと目が合う屋根裏の住人に声をつける。","takes":[{"name":"目が合った！","hint":"Oh を跳ね上げ、最後は一気に下げる","words":[[0.19,0.43,0.73,0.88],[0.29,0.79,0.69,0.58],[0.48,0.74,0.84,0.32]],"lead":1.67,"source":0,"gaps":[0.006,0.006]},{"name":"今、笑った？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.67,0.64,0.65],[0.24,0.56,0.43,0.33],[0.43,0.41,0.43,0.88]],"lead":2.47,"source":1,"gaps":[0.006,0.02]},{"name":"ほっとひと息","hint":"Oh を長めに、少しずつ低く","words":[[0.4,0.6,0.44,0.21],[0.26,0.39,0.32,0.27],[0.51,0.34,0.25,0.14]],"lead":2.26,"source":2,"gaps":[0.32,0.006]},{"name":"おそるおそる","hint":"3語を区切って、最後を強く","words":[[0.29,0.76,0.55,0.25],[0.39,0.53,0.39,0.13],[0.35,0.66,0.58,0.34]],"lead":1.84,"source":3,"gaps":[0.31,0.32]}],"speaker":"屋根裏の住人"},
-{"name":"たまごのヒビ","mood":"殻から小さな顔","cue":1.62,"desc":"ジャングルの巣で、たまごから小さな恐竜が生まれる。恐竜の誕生を見守る探検家に声をつける。","takes":[{"name":"生まれた！","hint":"Oh を跳ね上げ、最後は一気に下げる","words":[[0.21,0.43,0.73,0.88],[0.26,0.79,0.69,0.58],[0.41,0.74,0.84,0.32]],"lead":1.67,"source":0,"gaps":[0.006,0.02]},{"name":"恐竜の赤ちゃん？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.23,0.66,0.75,0.78],[0.24,0.65,0.43,0.36],[0.35,0.41,0.43,0.88]],"lead":1.88,"source":1,"gaps":[0.006,0.03]},{"name":"声をひそめる","hint":"Oh を長めに、少しずつ低く","words":[[0.56,0.6,0.44,0.21],[0.26,0.39,0.32,0.27],[0.45,0.34,0.25,0.14]],"lead":1.93,"source":2,"gaps":[0.32,0.02]},{"name":"殻からひょっこり","hint":"3語を区切って、最後を強く","words":[[0.37,0.83,0.52,0.3],[0.43,0.66,0.4,0.23],[0.35,0.66,0.58,0.34]],"lead":1.51,"source":3,"gaps":[0.32,0.32]}],"speaker":"探検家"},
-{"name":"直撃シュート","mood":"こっちに来る！","cue":1.45,"desc":"スタジアムでボールがカメラへ直撃し、レンズにヒビが走る。ボールを目で追う実況アナウンサーに声をつける。","takes":[{"name":"直撃の瞬間","hint":"Oh を跳ね上げ、最後は一気に下げる","words":[[0.19,0.43,0.73,0.88],[0.25,0.79,0.69,0.58],[0.44,0.74,0.84,0.32]],"lead":1.47,"source":0,"gaps":[0.006,0.006]},{"name":"割れたの？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.54,0.64,0.75],[0.23,0.77,0.73,0.73],[0.42,0.41,0.43,0.88]],"lead":1.79,"source":1,"gaps":[0.006,0.006]},{"name":"修理代が浮かんだ","hint":"Oh を長めに、少しずつ低く","words":[[0.42,0.6,0.44,0.21],[0.25,0.39,0.32,0.27],[0.49,0.34,0.25,0.14]],"lead":1.84,"source":2,"gaps":[0.32,0.006]},{"name":"ヒビを見つめる","hint":"3語を区切って、最後を強く","words":[[0.34,0.73,0.69,0.19],[0.41,0.49,0.42,0.13],[0.38,0.66,0.58,0.34]],"lead":1.66,"source":3,"gaps":[0.26,0.28]}],"speaker":"実況アナウンサー"}
+{"name":"ねことケーキ","mood":"顔にクリーム！","cue":1.58,"desc":"ケーキに手を伸ばしたねこ。いちごが飛び、クリームが顔に！焼きたてのケーキを見守るパティシエに声をつける。","takes":[{"name":"クリームが飛んだ","hint":"Oh を短く、God は低めに","words":[[0.2,0.7,0.71,0.77],[0.25,0.79,0.59,0.59],[0.43,0.32,0.13,0.19]],"lead":1.88,"source":0,"gaps":[0.006,0.006]},{"name":"うそ、私の顔に？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.2,0.56,0.64,0.74],[0.27,0.79,0.67,0.6],[0.46,0.41,0.43,0.88]],"lead":2.12,"source":1,"gaps":[0.006,0.006]},{"name":"ねこを見てため息","hint":"Oh のあとに間をあけ、My と God を続ける","words":[[0.46,0.83,0.53,0.29],[0.25,0.53,0.48,0.47],[0.42,0.36,0.14,0.23]],"lead":2.03,"source":2,"gaps":[0.32,0.006]},{"name":"何が起きたの","hint":"3語をひとつずつ区切る","words":[[0.37,0.73,0.46,0.27],[0.44,0.58,0.3,0.2],[0.4,0.56,0.25,0.19]],"lead":1.72,"source":3,"gaps":[0.23,0.32]}],"speaker":"パティシエ"},
+{"name":"真夜中の牧場","mood":"牛が浮いてる！","cue":1.72,"desc":"牧場に宇宙船が現れ、光の中を牛が浮かび上がる。宇宙船を見上げる牧場主に声をつける。","takes":[{"name":"牛が浮いた！","hint":"Oh を短く、God は低めに","words":[[0.19,0.52,0.53,0.63],[0.27,0.65,0.51,0.49],[0.38,0.2,0.13,0.13]],"lead":1.72,"source":0,"gaps":[0.006,0.006]},{"name":"見間違い？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.53,0.48,0.54],[0.19,0.47,0.47,0.49],[0.39,0.41,0.43,0.88]],"lead":1.95,"source":1,"gaps":[0.006,0.006]},{"name":"目で追いかける","hint":"Oh を低く始め、My と God を高めに","words":[[0.35,0.4,0.59,0.87],[0.33,0.87,0.87,0.87],[0.48,0.77,0.79,0.87]],"lead":1.79,"source":2,"gaps":[0.006,0.006]},{"name":"ゆっくり二度見","hint":"3語をひとつずつ区切る","words":[[0.38,0.42,0.3,0.36],[0.48,0.87,0.5,0.15],[0.43,0.3,0.23,0.17]],"lead":1.87,"source":3,"gaps":[0.32,0.32]}],"speaker":"牧場主"},
+{"name":"最後のひとくち","mood":"カニに取られた！","cue":1.55,"desc":"ビーチでアイスがコーンから落ち、カニが持っていく。アイスを持っていた海辺の旅行者に声をつける。","takes":[{"name":"アイスが落ちた","hint":"Oh を短く、God は低めに","words":[[0.22,0.79,0.83,0.87],[0.31,0.87,0.81,0.87],[0.53,0.49,0.22,0.13]],"lead":1.54,"source":0,"gaps":[0.006,0.006]},{"name":"持っていくの？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.64,0.73,0.74],[0.25,0.71,0.52,0.49],[0.46,0.41,0.43,0.88]],"lead":1.82,"source":1,"gaps":[0.006,0.006]},{"name":"最後のひとくちが…","hint":"Oh の高さを上げ、God で少し下げる","words":[[0.39,0.73,0.81,0.87],[0.37,0.67,0.5,0.71],[0.56,0.39,0.53,0.4]],"lead":1.68,"source":2,"gaps":[0.006,0.006]},{"name":"カニを見送る","hint":"3語をひとつずつ区切る","words":[[0.47,0.65,0.35,0.26],[0.55,0.59,0.35,0.2],[0.49,0.52,0.28,0.19]],"lead":1.59,"source":3,"gaps":[0.21,0.17]}],"speaker":"海辺の旅行者"},
+{"name":"波の向こう","mood":"すぐ横にクジラ！","cue":1.5,"desc":"小さなヨットの横で、巨大なクジラが海面から飛び出す。船からクジラを見つけた船長に声をつける。","takes":[{"name":"すぐ横にクジラ","hint":"Oh を短く、God は低めに","words":[[0.19,0.43,0.47,0.52],[0.26,0.59,0.61,0.63],[0.39,0.35,0.27,0.13]],"lead":1.5,"source":0,"gaps":[0.006,0.006]},{"name":"まだ大きくなる？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.2,0.43,0.45,0.49],[0.28,0.66,0.68,0.73],[0.44,0.41,0.43,0.88]],"lead":1.64,"source":1,"gaps":[0.006,0.006]},{"name":"波に揺られて","hint":"Oh を上げ、God で一気に下げる","words":[[0.42,0.36,0.48,0.69],[0.32,0.52,0.43,0.59],[0.43,0.87,0.17,0.15]],"lead":1.97,"source":2,"gaps":[0.006,0.006]},{"name":"大きさに絶句","hint":"3語をひとつずつ区切る","words":[[0.33,0.86,0.87,0.87],[0.38,0.41,0.41,0.52],[0.36,0.87,0.87,0.87]],"lead":1.68,"source":3,"gaps":[0.32,0.3]}],"speaker":"船長"},
+{"name":"帽子の中には","mood":"まだ出てくる？","cue":1.6,"desc":"シルクハットから、大きなウサギと小さな仲間が飛び出す。自分の手品に驚くマジシャンに声をつける。","takes":[{"name":"ウサギが出た！","hint":"Oh を短く、God は低めに","words":[[0.2,0.8,0.87,0.87],[0.34,0.72,0.55,0.44],[0.54,0.22,0.13,0.13]],"lead":1.62,"source":0,"gaps":[0.006,0.006]},{"name":"まだ増えるの？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.68,0.62,0.66],[0.22,0.71,0.59,0.49],[0.52,0.41,0.43,0.88]],"lead":2.24,"source":1,"gaps":[0.006,0.006]},{"name":"手品師もびっくり","hint":"Oh の真ん中で上げ、God は低めに","words":[[0.35,0.71,0.87,0.53],[0.27,0.36,0.36,0.39],[0.55,0.26,0.13,0.13]],"lead":1.79,"source":2,"gaps":[0.006,0.006]},{"name":"一匹ずつ数える","hint":"3語をひとつずつ区切る","words":[[0.51,0.61,0.36,0.17],[0.59,0.41,0.26,0.13],[0.49,0.4,0.17,0.13]],"lead":1.88,"source":3,"gaps":[0.32,0.32]}],"speaker":"マジシャン"},
+{"name":"逃げるおすし","mood":"おすしが走った！","cue":1.45,"desc":"お箸が近づくと、サーモンのおすしが足を出して逃げる。逃げるおすしを見送るお客さんに声をつける。","takes":[{"name":"走り出した！","hint":"Oh を短く、God は低めに","words":[[0.19,0.8,0.79,0.83],[0.24,0.77,0.67,0.62],[0.4,0.49,0.35,0.3]],"lead":1.45,"source":0,"gaps":[0.006,0.02]},{"name":"おすしが走るの？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.67,0.68,0.7],[0.23,0.67,0.58,0.56],[0.36,0.41,0.43,0.88]],"lead":1.69,"source":1,"gaps":[0.006,0.01]},{"name":"箸が止まる","hint":"Oh を下げ、少し待って My へ","words":[[0.37,0.66,0.53,0.37],[0.33,0.59,0.5,0.44],[0.39,0.55,0.42,0.37]],"lead":1.72,"source":2,"gaps":[0.15,0.03]},{"name":"目で追いかける","hint":"3語をひとつずつ区切る","words":[[0.35,0.66,0.45,0.32],[0.44,0.59,0.38,0.29],[0.36,0.68,0.5,0.35]],"lead":1.49,"source":3,"gaps":[0.18,0.3]}],"speaker":"お客さん"},
+{"name":"屋根裏の気配","mood":"何かいる…","cue":1.69,"desc":"古い屋敷の扉が開き、おばけが勢いよくこちらに飛んでくる。おばけと目が合う屋根裏の住人に声をつける。","takes":[{"name":"目が合った！","hint":"Oh を短く、God は低めに","words":[[0.19,0.85,0.87,0.87],[0.29,0.87,0.78,0.53],[0.44,0.53,0.47,0.13]],"lead":1.67,"source":0,"gaps":[0.006,0.006]},{"name":"今、笑った？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.67,0.64,0.65],[0.24,0.56,0.43,0.33],[0.43,0.41,0.43,0.88]],"lead":2.47,"source":1,"gaps":[0.006,0.02]},{"name":"ほっとひと息","hint":"Oh を下げて間をあけ、God も低めに","words":[[0.31,0.67,0.41,0.22],[0.26,0.58,0.52,0.37],[0.44,0.39,0.22,0.13]],"lead":2.26,"source":2,"gaps":[0.32,0.006]},{"name":"おそるおそる","hint":"3語をひとつずつ区切る","words":[[0.29,0.76,0.55,0.25],[0.39,0.53,0.39,0.13],[0.35,0.71,0.39,0.13]],"lead":1.84,"source":3,"gaps":[0.31,0.32]}],"speaker":"屋根裏の住人"},
+{"name":"たまごのヒビ","mood":"殻から小さな顔","cue":1.62,"desc":"ジャングルの巣で、たまごから小さな恐竜が生まれる。恐竜の誕生を見守る探検家に声をつける。","takes":[{"name":"生まれた！","hint":"Oh を短く、God は低めに","words":[[0.21,0.74,0.81,0.81],[0.26,0.64,0.5,0.43],[0.38,0.36,0.27,0.23]],"lead":1.67,"source":0,"gaps":[0.006,0.02]},{"name":"恐竜の赤ちゃん？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.23,0.66,0.75,0.78],[0.24,0.65,0.43,0.36],[0.35,0.41,0.43,0.88]],"lead":1.88,"source":1,"gaps":[0.006,0.03]},{"name":"声をひそめる","hint":"Oh のあとに間をあけ、God は下げる","words":[[0.44,0.71,0.47,0.27],[0.26,0.5,0.47,0.4],[0.39,0.58,0.42,0.28]],"lead":1.93,"source":2,"gaps":[0.32,0.02]},{"name":"殻からひょっこり","hint":"3語をひとつずつ区切る","words":[[0.37,0.83,0.52,0.3],[0.43,0.66,0.4,0.23],[0.35,0.69,0.44,0.3]],"lead":1.51,"source":3,"gaps":[0.32,0.32]}],"speaker":"探検家"},
+{"name":"直撃シュート","mood":"こっちに来る！","cue":1.45,"desc":"スタジアムでボールがカメラへ直撃し、レンズにヒビが走る。ボールを目で追う実況アナウンサーに声をつける。","takes":[{"name":"直撃の瞬間","hint":"Oh を短く、God は低めに","words":[[0.19,0.52,0.66,0.78],[0.25,0.72,0.6,0.59],[0.41,0.33,0.17,0.14]],"lead":1.47,"source":0,"gaps":[0.006,0.006]},{"name":"割れたの？","hint":"ひと息で続け、God の語尾を上げる","words":[[0.19,0.54,0.64,0.75],[0.23,0.77,0.73,0.73],[0.42,0.41,0.43,0.88]],"lead":1.79,"source":1,"gaps":[0.006,0.006]},{"name":"修理代が浮かんだ","hint":"Oh のあとで待ち、My を上げる","words":[[0.33,0.57,0.52,0.13],[0.25,0.35,0.47,0.59],[0.43,0.4,0.4,0.13]],"lead":1.84,"source":2,"gaps":[0.32,0.006]},{"name":"ヒビを見つめる","hint":"3語をひとつずつ区切る","words":[[0.34,0.73,0.69,0.19],[0.41,0.49,0.42,0.13],[0.38,0.53,0.32,0.15]],"lead":1.66,"source":3,"gaps":[0.26,0.28]}],"speaker":"実況アナウンサー"}
 ];
 // Peak motion in pad widths and heights per second. Pass the full stroke on
 // release, or a recent slice with a stationary point at "now" for live feedback.
@@ -3715,30 +3715,13 @@ function trackFor(role,k,version=0){
  t.shape=clip?.shapes?.[k]||[.5,.5,.5];
  voiceCache.set(key,t);return t;
 }
-// Every phrase and every gesture uses this renderer. Keep the consonants, let the
-// vowel carry the change in duration and interpolate relative to the recorded pitch.
-function usable(t){
- const {marks:m,x}=t;
- const fraction=(m.at(-1)-m[0])/x.length;
- return fraction>.36&&m[0]<.29*x.length&&m.at(-1)>.46*x.length&&t.quality!==false
-}
+// Never swap words between performances to match an individual duration.
+// Keep the phrase chosen by the player or the practice reference. In free
+// play the same source follows the line from touch-down to movie playback.
 function chooseTrack(role,k,p){
- const actor=bakedVoice?.[role];
- if(!actor?.versions)return trackFor(role,k);
- if(Number.isInteger(p.source)&&p.source>=0&&p.source<=actor.versions.length){
-  const t=trackFor(role,k,p.source);
-  if(p.dur/(t.x.length/SR)<1.75&&
-    (usable(t)||Math.abs(t.x.length/SR-p.dur)<.001&&p.curve.every((v,i)=>Math.abs(v-at(t.shape,i/(p.curve.length-1)))<.04)))return t;
- }
- let choice,best=Infinity;
- for(let v=0;v<=actor.versions.length;v++){
-  const t=trackFor(role,k,v);
-  const cost=(usable(t)?0:3)+Math.abs(Math.log(p.dur*SR/t.x.length))+.24*(v===3&&p.dur<.34)
-    +.54*Math.abs(at(p.curve,.80)-t.shape[2])+.35*Math.abs(at(p.curve,.22)-t.shape[0])
-    +.25*Math.abs(at(p.curve,.5)-t.shape[1])+.095*Math.max(0,p.dur*SR/(t.marks.at(-1)-t.marks[0])-2);
-  if(cost<best){choice=t;best=cost}
- }
- return choice
+ const take=p.source??p.lineSource??p.model?.source??0;
+ const versions=bakedVoice?.[role]?.versions?.length??0;
+ return trackFor(role,k,Number.isInteger(take)&&take>=0&&take<=versions?take:0)
 }
 function repitch(track,p){
  const {x,marks,k,role,actor}=track,N=x.length,n=Math.round(p.dur*SR),guide=phrasing(p);
@@ -3749,10 +3732,14 @@ function repitch(track,p){
  const left=Math.min(first,Math.floor(n*(k===1?.31:.26)));
  const right=Math.min(N-last,Math.floor(n*(k===2?.51:.27)));
  const end=n-right;
- const shift=guide.map((v,i)=>v-at(shape,i/96)),maxChange=Math.max(...shift.map(Math.abs));
- const close=n===N&&maxChange<.035;
+ // Compare the input before smoothing. A matching gesture and its example
+ // both retain the recorded pitch. Pad a word shorter than the touch minimum
+ // with silence instead of stretching the vowel.
+ const naturalLength=Math.max(N,Math.round(minVoiceMs*SR/1000));
+ const close=(n===N||n===naturalLength)&&p.curve.every((v,i)=>
+  Math.abs(v-at(shape,i/Math.max(1,p.curve.length-1)))<.035);
  let y;
- if(close)y=x.slice();
+ if(close){y=new Float32Array(n);y.set(x)}
  else {
   y=new Float32Array(n);
   const weight=new Float32Array(n);
@@ -3802,6 +3789,8 @@ function repitch(track,p){
  rms=Math.sqrt(rms/y.length);
  const gain=lim(.152/(rms+.00001),.68,1.88)*(.83+.29*style.power)*(k===1?.90:1);
  for(let i=0;i<n;i++){
+  // Keep the original balance across the three words at natural pitch.
+  if(close){y[i]*=.86*smooth(0,62,i)*(1-smooth(N-95,N-1,i));continue}
   const u=i/(n-1),a=at(guide,u)-style.mean;
   const v=y[i]*gain*(1+.16*a)*(1-.12*style.soft*smooth(.56,1,u));
   const q=Math.abs(v)<.77?v:Math.sign(v)*(.77+.15*Math.tanh((Math.abs(v)-.77)/.15));
@@ -3898,8 +3887,8 @@ function shapeActorWord(k,p,role,base){
 }
 function makeVoice(i,p,role=0){
  const x=repitch(chooseTrack(role,i,p),p);
- // Preserve the unmodified actor take at the neutral setting.
- if(!p.fx&&voiceLevel(p)===.52)return x;
+ // A traced line can round one point either side of neutral on a small screen.
+ if(!p.fx&&(voiceLevel(p)===.52||x.sync.untuned&&Math.abs(voiceLevel(p)-.52)<=.011))return x;
  return shapeActorWord(i,p,role,x)
 }
 
@@ -4300,14 +4289,14 @@ function planGuide(){
  if(!fileSelected()||run||drag||edit<0||guideTimer||document.hidden||!exampleBox.hidden)return;
  guideTimer=setTimeout(()=>{
   guideTimer=0;
-  if(fileSelected()&&!drag&&!run&&edit>=0&&exampleBox.hidden)prepareGuide(roleIndex(),edit,Math.max(0,+$('baseTake').value||0))
+  if(fileSelected()&&!drag&&!run&&edit>=0&&exampleBox.hidden)prepareGuide(roleIndex(),edit,inputSource())
  },30)
 }
 function warmWord(i){
  planGuide();
  const token=++warmToken;
  if(i<0)return;
- const role=roleIndex(),version=Math.max(0,+$('baseTake').value||0);
+ const role=roleIndex(),version=inputSource();
  const idle=window.requestIdleCallback?.bind(window);
  (idle||((fn)=>setTimeout(()=>fn(null),60)))(deadline=>{
   if(token!==warmToken||document.hidden||drag||deadline&&deadline.timeRemaining()<5||roleIndex()!==role)return;
@@ -4473,6 +4462,12 @@ function monitorLoop(track){
 }
 // The immutable vowel buffer is shared by successive gestures. Avoid
 // measuring the same two loops each time the finger begins moving.
+function inputSource(){
+ const chosen=+$('baseTake').value;
+ if(Number.isInteger(chosen)&&chosen>=0&&chosen<4)return chosen;
+ const anchor=parts.find((p,i)=>i!==edit&&p?.data?.sync)??parts[edit];
+ return anchor?.data?.sync?.source??study?.source??0
+}
 const preparedLoops=new WeakMap();
 function readyLoop(track){
  if(!track?.x)return null;
@@ -5261,7 +5256,7 @@ pad.addEventListener('pointerdown',e=>{
  if(r.width<1||r.height<1)return;
 
  drag={id:e.pointerId,pts:[],rect:r,w:r.width,h:r.height,started,stamp:e.timeStamp,raf:0,moved:false,
-       rate:typeof study!=='undefined'&&study&&$('halfTime').checked?.5:1,energy:0,version:Math.max(0,+$('baseTake').value||0),live:!!$('liveVoice').checked};
+       rate:typeof study!=='undefined'&&study&&$('halfTime').checked?.5:1,energy:0,version:inputSource(),sourceChosen:+$('baseTake').value>=0,live:!!$('liveVoice').checked};
  try{pad.setPointerCapture(e.pointerId)}catch(err){}
  point(e);startMonitor(drag);$('now').classList.toggle('below',drag.pts[0].y<r.height*.4);
  pitchBoard();scheduleDraw(drag);
@@ -5285,7 +5280,7 @@ pad.addEventListener('pointerup',e=>{
  const p=stroke(a.pts,a.w,a.h,true);
  if(p){
   const old=parts[edit];p.model=old?.model;p.gap=edit&&$('pauseTime').dataset?.edited==='1'?+$('pauseTime').value:old?.gap??(edit?study?.gaps?.[edit-1]:undefined);
-  const base=+$('baseTake').value;if(base>=0)p.source=base;
+  if(a.sourceChosen)p.source=a.version;else p.lineSource=a.version;
   // Timing assistance uses the selected actor's example without importing its waveform.
   if(typeof study!=='undefined'&&study&&$('alignLength').checked){
    const original=study.words[edit][0];
@@ -5355,7 +5350,7 @@ $('fill').onclick=()=>{
  const samePitch=prior&&levels.every((v,j)=>v===Math.round(100*at(prior.curve,j*.5)));
  const curve=samePitch?prior.curve.slice():levels.map(v=>v/100);
  const source=+$('baseTake').value;
- commitPart({dur:+$('pd').value,curve,source:source<0?undefined:source,gap:edit?+$('pauseTime').value:undefined,model:prior?.model})
+ commitPart({dur:+$('pd').value,curve,source:source<0?undefined:source,lineSource:inputSource(),gap:edit?+$('pauseTime').value:undefined,model:prior?.model})
 };
 // Keep the last decoded frame of an earlier seek or a different file off screen.
 let filmEpoch=0;

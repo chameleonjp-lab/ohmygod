@@ -39,10 +39,12 @@ async function start(u){
    const sample=await file(u);finish(u);el('traceSample').click();
    for(let k=0;k<3;k++){
     const old=await start(u);gestures++;
+    assert.equal(state().drag.version,j);
     event('up',.74,.48,337);
     const r=await file(u);
     assert(!u.urls.has(old));assert.equal(media.volume,1);assert.equal(media.playbackRate,1);
     assert.equal(r.notes[0].i,k);assert.equal(r.notes[0].env.sync.role,i);
+    assert.equal(r.notes[0].env.sync.source,j);
     // Some players report duration before finishing the device buffer.
     media.currentTime=r.until;tick(.035);assert.equal(state().run,r);
     if(k<2)finish(u);
@@ -50,6 +52,7 @@ async function start(u){
      media.ended=true;tick(.02);tick(.24);assert.equal(state().run,r);
      tick(.08);const movie=await file(u);
      assert(movie.video&&movie.kind==='full'&&!movie.take);
+     assert(movie.notes.every(n=>n.env.sync.source===j));
      assert.equal(movie.notes[0].time,sample.take.lead);films++;
      finish(u)
     }

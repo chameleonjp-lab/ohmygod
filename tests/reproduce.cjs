@@ -8,6 +8,12 @@ function choose(ui,i){
  if(el('lessons').hidden)el('hear').click();
  el('direct').checked=true;el('samples').children[i].click();
  const demo=state().run;assert(demo.direct&&!demo.inhale);
+ // Check the actual rendered word against the requested performance.
+ // Comparing a swipe only with the demo would miss the same bug in both.
+ assert.equal(demo.take.source,i);
+ for(const n of demo.notes){
+  assert(n.env.sync.untuned);assert.equal(n.env.sync.source,i);assert.equal(n.env.sync.role,state().which)
+ }
  el('traceSample').click();
  assert.equal(state().study,demo.take);assert(!state().parts.some(Boolean));
  return demo
@@ -24,7 +30,7 @@ function input(ui,demo,k,mode){
   event(name,Math.round(x*r.width)/r.width,Math.round(y*r.height)/r.height,t)
  }
  const n=late?15:Math.round(ms*speed*.06),end=late&&mode!=='hold'?.85:1;
- move(0,0,'down');
+ move(0,0,'down');assert.equal(state().drag.version,demo.take.source);
  for(let j=1;j<=(late?n:n-1);j++){
   const u=j*end/n;
   move(ms*u*speed,u*(mode==='reverse'?1.34:1))
@@ -33,12 +39,14 @@ function input(ui,demo,k,mode){
  else move(ms*speed+(late?180:0),1,'up');
  const p=state().parts[k],expected=demo.notes[k];
  assert(p&&!p.model&&!p.fx&&p.data.every(Number.isFinite));assert.equal(p.source,demo.take.source);
- assert.equal(p.data.sync.role,state().which);
+ assert.equal(p.data.sync.role,state().which);assert.equal(p.data.sync.source,demo.take.source);
  if(late&&mode!=='stall')assert.equal(p.dur,Math.min(1.36,(Math.round(ms)+180)/1000),mode);
  else{
   assert.equal(p.dur,d);
   if(!late){
    assert.equal(p.data.sync.source,expected.env.sync.source);
+   assert(p.data.sync.untuned,[state().which,demo.take.source,k,p.energy,mode].join('/'));
+   assert.deepEqual(p.data.slice(),expected.source.buffer.data);
    assert(Math.abs(p.energy-.52)<=.011);
    for(let j=0;j<p.curve.length;j++){
     const u=j/(p.curve.length-1),y=u<.5?a+(b-a)*2*u:b+(c-b)*(2*u-1);
@@ -47,6 +55,33 @@ function input(ui,demo,k,mode){
   }
  }
  tick(2)
+}
+function freeInput(){
+ const {el,state,event,tick}=open(html,402,874,'');
+ let lines=0;
+ for(let j=0;j<9;j++){
+  if(j){el('next').click();tick(8)}
+  assert.equal(state().which,j);
+  for(const [first,durations] of [[-1,[400,400,400]],[-1,[190,1360,190]],[2,[1360,190,1360]]]){
+   if(state().parts.some(Boolean))el('redo').click();
+   el('baseTake').value=String(first);
+   const take=Math.max(0,first);
+   for(const [k,ms] of durations.entries()){
+    if(k)assert.equal(el('baseTake').value,'-1');
+    event('down',.1,.35);assert.equal(state().drag.version,take);
+    event('move',.27,.5,ms/2);event('up',.6,.76,ms);
+    const p=state().parts[k];
+    assert.equal(p.data.sync.source,take);assert.equal(p.data.sync.role,j);
+    assert(p.data.every(Number.isFinite)&&p.data.some(v=>Math.abs(v)>.08));
+    tick(2)
+   }
+   tick(.31);
+   const r=state().run;
+   assert(r.video&&r.kind==='full'&&r.notes.length===3);
+   assert(r.notes.every(n=>n.env.sync.source===take&&n.env.sync.role===j));lines++
+  }
+ }
+ return lines
 }
 if(require.main===module){
  let words=0;
@@ -83,6 +118,6 @@ if(require.main===module){
   const ui=open(html,402,874,hash);
   assert(!ui.el('lessons').hidden);assert.equal(ui.el('samples').children.length,4);assert(!ui.state().study)
  }
- console.log({screens:4,roles:9,examples:36,words,oldLinks:3})
+ console.log({screens:4,roles:9,examples:36,words,oldLinks:3,freeLines:freeInput()})
 }
 module.exports={open,choose,input,html}
