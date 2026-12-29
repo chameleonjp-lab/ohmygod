@@ -39,6 +39,24 @@ for(const [j,scene] of engine.scenes.entries())for(const [version,take] of scene
   // Interior samples must be exactly the source, with only the shared gain.
   for(let n=62;n<track.x.length-95;n++)verify.equal(data[n],Math.fround(track.x[n]*.86));
   verify(data.slice(track.x.length).every(x=>x===0));
+  // A valid list of pitch marks can still select just the dying consonant.
+  // Check every performance, including the fourth ranch take at maximum hold.
+  if(k===2){
+   const energy=x=>x.reduce((sum,s)=>sum+s*s,0);
+   const vowel=track.x.subarray(track.marks[0],track.marks.at(-1));
+   const label=scene.name+' / '+take.name+' / God';
+   verify(energy(vowel)>.25*energy(track.x),label+' has too little voiced content to stretch');
+   for(const dur of [.19,.78,1.36]){
+    const word=engine.makeVoice(k,{...p,dur,energy:0,curve:[p.curve[0],p.curve[0]]},j);
+    verify.equal(word.length,Math.round(dur*24000));
+    verify.equal(word.sync.source,version);
+    verify(energy(word)/word.length>.0005,label+' weak at '+dur);
+    if(dur===1.36&&j===1&&version===3){
+     const centre=word.subarray(word.length*.4,word.length*.75);
+     verify(energy(centre)/centre.length>.005,label+' lost the vowel during the hold');
+    }
+   }
+  }
   originals++
  }
 }
