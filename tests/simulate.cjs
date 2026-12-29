@@ -43,7 +43,8 @@ async function simulate(html,width=402,height=874,direct=false){
  const win={location:{hash:direct?"#voices":""},AudioContext:AC,ResizeObserver:Resize,devicePixelRatio:3,matchMedia:()=>({matches:width===320}),addEventListener:(k,f)=>ev[k]=f};
  let js=html.split('<script>')[1].split('</script>')[0].replace('(function(){','return (function(){').replace('firstVisit();','firstVisit();return ()=>({which,custom,drag,edit,parts,run,job,cache,ctx,picks,timeMovie});');
  const state=new Function('document','window','performance','requestAnimationFrame','cancelAnimationFrame','Path2D','ResizeObserver','URL',js)(doc,win,{now:()=>clock*1000},f=>{raf.set(++next,f);return next},j=>raf.delete(j),Path,Resize,{createObjectURL:()=> 'blob:clip'+clock,revokeObjectURL:v=>clean.push(v)});
- const tick=d=>{clock+=d;for(let source of sources)if(!source.stopped&&source.end<=clock&&!source.ended){source.ended=true;source.onended?.()}if(!el('film').paused)el('film').currentTime+=d;let q=[...raf.values()];raf.clear();q.forEach(f=>f());ok(raf.size<=1,'duplicate raf')};
+ const tick=d=>{clock+=d;for(let source of sources)if(!source.stopped&&source.end<=clock&&!source.ended){source.ended=true;source.onended?.()}if(!el('film').paused)el('film').currentTime+=d;let q=[...raf.values()];raf.clear();q.forEach(f=>f());const st=state(),drawingOverWord=st.drag&&st.run?.queue&&st.run!==st.drag.preview;
+  ok(raf.size<=(drawingOverWord?2:1)&&new Set(raf.values()).size===raf.size,'duplicate raf')};
  const event=(name,x=.2,y=.25,t=0,opt={})=>{
   let r=el('pad').getBoundingClientRect();
   el('pad').listeners['pointer'+name]({button:0,isPrimary:true,pointerId:1,timeStamp:clock*1000+t,clientX:r.left+r.width*x,clientY:r.top+r.height*(1-y),preventDefault:noop,...opt})
@@ -60,6 +61,14 @@ async function simulate(html,width=402,height=874,direct=false){
   solos++;return r;
  }
  function finishPreview(k=2){
+  // A rapid gesture may complete before the previous preview. Keep the
+  // previous word playing until its actual end, then advance in order.
+  while(state().run?.queue?.length){
+   const old=state().run,word=old.notes[0],next=old.queue[0].i;
+   ok(word.i<next&&!word.source.stopped,'prior word was cut');
+   tick(Math.max(0,word.source.end-clock)+.005);
+   ok(word.source.ended&&state().run.solo===next,'queued word order');
+  }
   const r=solo(k),n=r.notes[0],prior=starts.length;
   const f=state().timeMovie;ok(r.follow&&n.time===0&&n.source.end>clock,'ready for solo');
   tick(n.source.end-clock-.002);
