@@ -47,6 +47,13 @@ async function check(media){
    const slow=state().run;
    if(!media)Object.defineProperty(slow.ac,'currentTime',{configurable:true,get:()=>t/1000});
    const first=slow.notes[0];
+   // A long frame just before the first syllable can swallow the
+   // entire line. A slow display should already have its transcript.
+   t=(slow.begin+Math.max(0,first.time-.65))*1000;
+   if(media)u.media.currentTime=t/1000;
+   slow.lastTick=-1000;tick(.21);
+   assert.equal(el('cap').textContent,'Oh My God!');
+   assert(!el('cap').hidden&&slow.phrase);
    t=(slow.begin+first.time+first.dur+.04)*1000;
    if(media)u.media.currentTime=t/1000;
    slow.lastTick=-1000;

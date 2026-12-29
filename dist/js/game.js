@@ -4530,7 +4530,7 @@ function frame(t,pose=null){
 function showWord(r,index,t){
  // With very long frames even a timer can miss a whole word. Keep the
  // line readable without playing the sound again or delaying the film.
- const phrase=!!r.slowLine&&t>=r.lineFrom&&t<r.lineTo;
+ const phrase=!!r.slowLine&&t<r.lineTo;
  if(r.shown===index&&r.phrase===phrase)return;
  r.shown=index;r.phrase=phrase;
  nodes.forEach((node,i)=>node.classList.toggle('saying',index===i));
@@ -4552,10 +4552,7 @@ function followCaptions(r){
   if(t<n.time+n.dur){index=n.i;next=n.time+n.dur;break}
  }
  showWord(r,index,t);
- if(r.slowLine){
-  if(t<r.lineFrom)next=r.lineFrom;
-  else if(t<r.lineTo&&next===undefined)next=r.lineTo
- }
+ if(r.slowLine&&t<r.lineTo&&next===undefined)next=r.lineTo;
  if(next!==undefined){
   const delay=Math.max(12,Math.ceil(1000*(next-t)));
   r.cueTimer=window.setTimeout(()=>followCaptions(r),delay)
@@ -4583,7 +4580,8 @@ function tick(){
   if(!custom&&r.cueTimer!==undefined&&!r.slowLine&&r.notes.length===3&&
      (frameDelay>140||drawCost>100||now-r.start>140&&r.last===-2)){
    r.slowLine=true;
-   r.lineFrom=r.notes[0].time-.42;
+   // Show it during the lead-in too. A blocked frame can last longer
+   // than all three words combined, including the gaps.
    r.lineTo=r.notes[2].time+r.notes[2].dur+.28
   }
   showWord(r,index,t);
