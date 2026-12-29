@@ -4079,7 +4079,7 @@ function pitchBoard(active=-1,frac=0){
  $('tip').hidden=!!drag||edit<0||active>=0||!!study;$('now').hidden=!drag;
  $('sequence').hidden=edit!==-1||!!drag;
  if(study&&edit>=0&&active<0){
-  const time=drag?Math.max(drag.pts.at(-1)?.t||0,(performance.now()-drag.started)*drag.rate):0;
+  const time=drag?strokeClock(drag):0;
   drawPath(w,h,tint,time);
   if(!drag)return
  }
@@ -4578,6 +4578,7 @@ function tick(){
  const index=pose.word,frac=pose.phase,tm=Math.max(0,t);
  if(r.video){
   if(!custom&&r.cueTimer!==undefined&&!r.slowLine&&r.notes.length===3&&
+     t<r.notes[2].time+r.notes[2].dur&&
      (frameDelay>140||drawCost>100||now-r.start>140&&r.last===-2)){
    r.slowLine=true;
    // Show it during the lead-in too. A blocked frame can last longer
@@ -4776,8 +4777,14 @@ function monitorMotion(a,ms){
  }
  liveWord(a,ms)
 }
+// The first paint can outlast a tap. Its own work is not evidence that
+// a finger is still down. Real movement keeps its event timestamp.
+function strokeClock(a){
+ const input=a.pts.at(-1)?.t||0;
+ return a.frameAt===undefined||a.deferHold?input:Math.max(input,(performance.now()-a.started)*a.rate)
+}
 function drawMeter(a){
- const last=a.pts.at(-1),ms=Math.max(last.t,(performance.now()-a.started)*a.rate);
+ const last=a.pts.at(-1),ms=strokeClock(a);
  monitorMotion(a,ms);
  const meter=$('now'),level=last.y/a.h;
  const levelNow=a.currentPeak??0;
@@ -4823,6 +4830,7 @@ function scheduleDraw(a){
   a.frameAt=frameTime;
   if(a.dirty||typeof study!=='undefined'&&study&&drag&&a.pts.at(-1).t<maxVoiceMs&&(performance.now()-a.started)*a.rate<maxVoiceMs){a.dirty=false;pitchBoard()}
   else if(drawMeter(a)>=maxVoiceMs)return;
+  a.deferHold=false;
   scheduleDraw(a)
  });
 }
@@ -4862,7 +4870,10 @@ pad.addEventListener('pointerdown',e=>{
        rate:typeof study!=='undefined'&&study&&$('halfTime').checked?.5:1,energy:0,version:inputSource(),sourceChosen:+$('baseTake').value>=0,live:!!$('liveVoice').checked};
  try{pad.setPointerCapture(e.pointerId)}catch(err){}
  point(e);$('now').classList.toggle('below',drag.pts[0].y<r.height*.4);
- pitchBoard();scheduleDraw(drag);
+ pitchBoard();
+ // Give a release queued during a slow pointerdown one frame to arrive.
+ drag.deferHold=(performance.now()-started)*drag.rate>=minVoiceMs;
+ scheduleDraw(drag);
 });
 pad.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;
