@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#161624">
+  <title>Oh My God</title>
+  <meta name="description" content="指をすべらせて Oh、My、God の3語を演じよう。9つの場面に自分で作った声を合わせて遊ぶアフレコゲームです。">
+  <link rel="canonical" href="https://chameleonjp.com/ohmygod/">
+  <meta property="og:title" content="Oh My God">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://chameleonjp.com/ohmygod/">
+  <meta property="og:description" content="スワイプで声の高さと強さを変えて、9つの場面に声をつけよう。">
+  <meta property="og:image" content="https://chameleonjp.com/ohmygod/assets/scenes/start-0.webp">
+  <meta property="og:image:width" content="640">
+  <meta property="og:image:height" content="360">
+  <meta property="og:image:alt" content="パティシエの横でいちごのケーキを見つめる茶トラ猫">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="./css/game.css">
+  <script defer src="./assets/audio/actor-1.js"></script>
+  <script defer src="./assets/audio/actor-2.js"></script>
+  <script defer src="./assets/audio/actor-3.js"></script>
+  <script defer src="./assets/audio/actor-4.js"></script>
+  <script defer src="./assets/audio/actor-5.js"></script>
+  <script defer src="./assets/audio/actor-6.js"></script>
+  <script defer src="./assets/audio/actor-7.js"></script>
+  <script defer src="./assets/audio/actor-8.js"></script>
+  <script defer src="./assets/audio/actor-9.js"></script>
+  <script defer src="./js/game.js"></script>
+</head>
+<body>
+<p id="boot" role="status">声を読み込んでいます。途中で止まったら、<a href="./">もう一度開く</a></p>
+<div id="omgplay" lang="ja">
+  <section id="studio" hidden aria-label="3Dモデルの確認">
+    <div class="studioTitle"><span><b>3D</b> モデルを見る</span><button id="exitStudio">ゲームへ戻る</button></div>
+    <div class="studioTabs" role="group" aria-label="見る部分">
+      <button id="part0" aria-pressed="true">手・指</button><button id="part1" aria-pressed="false">腕・肩</button><button id="part2" aria-pressed="false">上半身</button><button id="part4" aria-pressed="false">顔</button><button id="part3" aria-pressed="false">相手役</button>
+    </div>
+    <div class="modelSelect"><button id="modelPrev" aria-label="前のモデル">‹</button><select id="modelChoice" aria-label="モデルを選択"></select><button id="modelNext" aria-label="次のモデル">›</button></div>
+    <div class="modelStage">
+      <canvas id="orbitCanvas" width="640" height="640" aria-label="立体モデル。指を動かすと回転し、2本の指で拡大できます"></canvas>
+      <div id="studioState" role="status">モデルを準備しています</div>
+    </div>
+    <div id="modelTip">指で回転　・　2本指で拡大</div>
+    <div class="modelAngles" role="group" aria-label="見る方向"><button id="orbit0">正面</button><button id="orbit1">横</button><button id="orbit2">裏</button><button id="orbit3">下</button><button id="orbit4">初期位置</button></div>
+    <div class="modelAdjust">
+     <label for="magnify">拡大</label><input id="magnify" type="range" min="0.6" max="3.5" step=".01" value="1">
+     <button id="held" aria-pressed="true">小物あり</button><button id="otherSide" aria-pressed="false">反対の手</button>
+    </div>
+    <div class="modelMotion">
+      <button id="modelPlay">再生</button><input id="studioTime" type="range" min="0" max="4.4" step=".005" value="1.5" aria-label="姿勢を少しずつ変える"><output id="modelSec" for="studioTime"></output>
+      <button id="motionSpeed" aria-label="再生速度">0.25×</button>
+    </div>
+    <div id="modelStudy" hidden>
+      <div role="group" aria-label="握りの確認">
+        <button id="unfold" aria-pressed="false">開く</button><button id="midGrip" aria-pressed="false">途中</button><button id="fullGrip" aria-pressed="true">握る</button><button id="pins" aria-pressed="false">接点</button>
+      </div>
+    </div>
+    <div id="modelNote"></div>
+  </section>
+
+  <div class="omgShell" id="gameShell">
+    <div class="mast">
+      <div class="brand" aria-label="Oh My God!"><span class="signal" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><strong>OH MY <em>GOD!</em></strong></div>
+      <button type="button" id="models">モデル</button>
+      <button type="button" id="library" aria-expanded="false" aria-controls="playlist">お題一覧</button>
+      <button type="button" id="how" aria-label="遊び方" aria-expanded="false" aria-controls="guide">?</button>
+    </div>
+    <section id="guide" hidden>
+      <strong>登場人物に声をつけよう</strong>
+      <p>「見本を聞く」で今の人物の声がすぐ流れます。「声つき」で映像と一緒に聞けます。自分の声を作ると再生する内容が切り替わります。</p>
+      <p>声が聞こえない場合は「音が出ない？」をタップしてください。同じ声を別の方法で再生します。なぞっている間の声も切り替わります。「標準に戻す」で元の方法に戻せます。</p>
+      <p>映像を見て、この人ならどんな声を出すか想像してみよう。下のパネルを指でなぞり、1語ずつ指を離します。</p>
+      <p>左右に大きく素早く払うと強い声になります。小さくゆっくり動かすと弱くなります。「なぞって練習」では丸から右へ、点の動きに合わせます。「ゆっくり練習」なら2倍の時間をかけられます。「長さ補正」をオンにすると、元の発声に近い長さをそろえます。指を離す直前に画面が止まった場合は、終点までの動きから長さを推定することがあります。上に触れると高く、下に触れると低くなります。途中で上下に動かすと、抑揚がつきます。止めたままでも、触れた時間だけ声が伸びます（0.19〜1.36秒）。言葉の間は「声を細かく調整」で変えられます。操作に迷っても、次の言葉は遅れません。</p>
+      <p>Oh、My、God の順で、描くたびに1語ずつ聞けます。3語目を聞き終えると、少し間を置いて映像と声が一緒に流れます。</p>
+      <p>映像を準備している間は、その場面の最初のコマが表示されます。9人の登場人物がそれぞれ自分の声で話します。自分で選んだ動画は元の音を消して、人物の声をつけられます。</p>
+      <p>「声の例」から、今の人物の4通りの言い方を聞けます。「なぞって練習」では、見本の線に沿って1語ずつ作れます。「この例で作る」を押すと、見本を使って編集できます。</p>
+      <button type="button" id="closeHelp">遊びに戻る</button>
+    </section>
+    <section id="playlist" hidden aria-label="お題を選ぶ"><p class="featured">全9場面で声に合わせて表情やしぐさが変わります</p><div id="cards"></div></section>
+    <div class="stage">
+      <canvas id="cover" hidden aria-hidden="true" width="640" height="360"></canvas>
+      <span id="sampleWord" hidden></span>
+      <canvas id="movie" hidden width="1040" height="585" role="img" aria-label="お題のアニメ"></canvas>
+      <span id="format2d" hidden>準備中</span>
+      <canvas id="cinema" width="896" height="504" role="img" aria-label="お題の3Dアニメ" hidden></canvas>
+      <video id="film" muted playsinline preload="metadata" disablepictureinpicture hidden></video>
+    </div>
+    <div class="stagebuttons">
+        <button type="button" id="screen" aria-label="声つきで映像を再生">▶ 声つき</button>
+        <div class="transport"><div class="seek"><div id="bar"></div></div><div id="cap" hidden></div></div>
+        <button type="button" id="soundRoute" aria-label="音が出ないとき、別の方法で声を再生">音が出ない？</button>
+        <button type="button" id="pick">動画を選ぶ</button>
+    </div>
+    <audio id="voicePlayer" preload="none" playsinline hidden></audio>
+    <div id="alert" role="alert" hidden></div>
+    <input id="file" type="file" accept="video/*,.mov,.mp4,.m4v,.webm" hidden>
+    <div id="cueRow" hidden>
+      <label for="cue">声の入り</label><input id="cue" type="range" min="0" max="10" step=".01" value="0"><output id="cueOut" for="cue">0.00秒</output>
+      <button type="button" id="back">お題へ</button>
+    </div>
+    <div class="brief">
+      <div class="number" id="round"></div>
+      <div class="directions"><div id="title"></div><div id="mood"></div></div>
+      <button type="button" id="castChoice" hidden></button>
+      <button type="button" id="hear" aria-controls="lessons" aria-expanded="false">声の例</button>
+      <button type="button" id="next" aria-label="次のお題">次へ</button>
+    </div>
+    <section id="lessons" aria-label="声の例" hidden>
+      <div class="sampleHead"><strong id="exampleSpeaker">声の例</strong><label><input id="direct" type="checkbox"> 声だけ聞く</label></div>
+      <div id="samples"></div>
+      <div id="demoInfo" role="status" aria-live="polite"></div>
+      <div class="sampleActions">
+        <button id="practice" type="button">吹き替えに戻る</button>
+        <button type="button" id="traceSample" hidden>なぞって練習</button>
+        <button id="useSample" type="button" hidden><small id="sampleTitle"></small>この例で作る</button>
+      </div>
+    </section>
+    <div id="playArea">
+    <div class="words" role="group" aria-label="単語を選んで描き直す">
+      <button type="button" class="word" id="w0"><span>Oh</span><canvas width="150" height="50" aria-hidden="true"></canvas><small>1</small></button>
+      <button type="button" class="word" id="w1"><span>My</span><canvas width="150" height="50" aria-hidden="true"></canvas><small>2</small></button>
+      <button type="button" class="word" id="w2"><span>God</span><canvas width="150" height="50" aria-hidden="true"></canvas><small>3</small></button>
+    </div>
+    <div id="traceTools" hidden>
+      <div class="traceOptions"><strong id="target"></strong>
+        <button type="button" id="refTrace">▶ 見本</button>
+        <button type="button" id="myTrace" hidden>▶ 自分</button>
+        <button type="button" id="hideTrace" aria-label="練習ガイドを閉じる">閉じる</button>
+      </div>
+      <div class="tracePace"><span id="traceReady"></span><label id="halfLabel"><input id="halfTime" type="checkbox">ゆっくり練習</label><label id="alignLabel"><input id="alignLength" type="checkbox">長さ補正</label></div>
+      <div id="practiceHint" hidden></div>
+    </div>
+    <div id="plot" class="plotbox">
+      <canvas id="pad" role="img" aria-label="このパネルをなぞるか長押し。上で高い声、下で低い声。長く触れると声が伸びます。"></canvas>
+      <div class="hi">高い</div><div class="lo">低い</div>
+      <div id="tip"><span id="tipmain">Oh をなぞるか長押し</span><span id="tipsub">長く触れると声も長く</span></div>
+      <div id="now" hidden></div>
+      <div id="sequence" hidden aria-hidden="true"><span id="tag0"></span><span id="tag1"></span><span id="tag2"></span></div>
+    </div>
+    <div id="line" role="status" aria-live="polite">上下で高さを変え、左右に速く払うと強い声に。</div>
+    <div class="buttons">
+      <button type="button" id="undo" disabled>1つ戻す</button>
+      <button type="button" id="listen">▶ 見本を聞く</button>
+      <button type="button" id="redo" disabled>やり直す</button>
+    </div>
+    </div>
+    <details id="assist"><summary>声を細かく調整（スワイプ不要）</summary>
+      <div class="tune"><label>最初の高さ<input type="range" id="p0" min="0" max="100" value="35"></label><label>真ん中<input type="range" id="p1" min="0" max="100" value="50"></label><label>語尾の高さ<input type="range" id="p2" min="0" max="100" value="76"></label><label>長さ <output id="ds">0.45秒</output><input type="range" id="pd" min=".19" max="1.36" value=".45" step=".01"></label></div>
+      <div class="tune">
+        <label id="sourceField">声のもと<select id="baseTake"><option value="-1">自動で選ぶ</option><option value="0">ひと息で</option><option value="1">問いかけ</option><option value="2">ためらい</option><option value="3">一語ずつ</option></select></label>
+        <label id="gapField"><span>前の語との間 <output id="pauseValue"></output></span><input type="range" min="0" max="0.5" step="0.001" value=".02" id="pauseTime"></label>
+      </div>
+      <div class="tune">
+        <label><span>声の強さ　<output id="forceValue"></output></span><input aria-label="声の強さ" type="range" id="force" min="0" max="100" value="55"></label>
+        <small>左右に払う速さと幅で強さが決まります。ここで指定するときは「この声を使う」を押します。</small>
+      </div>
+      <div class="effects" role="group" aria-label="選んだ言葉の表現">
+        <label id="inhalation"><input id="breathing" type="checkbox"> 息をのむ</label>
+        <label><input id="breaking" type="checkbox"> 裏返り</label>
+        <label><input id="trembling" type="checkbox"> 震え</label>
+        <label><input id="raspy" type="checkbox"> かすれ</label>
+      </div>
+      <div id="chooseWord" hidden>調整したい単語をタップしてください。</div>
+      <button type="button" id="fill">この声を使う</button>
+      <label class="liveCheck"><input type="checkbox" id="liveVoice" checked> なぞっている間も声を聞く</label>
+      <p class="voiceHint">入力中は母音で高さと強さを試せます。離すと単語が流れます。息をのむ音は通して聞くときに Oh の前に入ります。</p></details>
+  </div>
+</div>
+</body>
+</html>
