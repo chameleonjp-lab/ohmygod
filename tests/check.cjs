@@ -1,11 +1,11 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path');
+
 const html=require('./load.cjs');
 const src=html.split('<script>')[1].split('</script>')[0];
 new Function(src);
 const head=src.split('const root=document.getElementById')[0];
 function checkEngine(api){
-const {stroke,scenes,hz,say}=api;
+const {stroke,scenes,makeVoice}=api;
 let n=0,count=0;const assert=(b,m)=>{if(!b)throw Error(m);n++};
 let demos=[];
 for(let width of [270,296,360,372,398,536]){
@@ -15,10 +15,10 @@ for(let width of [270,296,360,372,398,536]){
  let fast=p(155,.2,.8),mid=p(500,.2,.8),slow=p(1140,.2,.8);
  assert(fast.dur<mid.dur&&mid.dur<slow.dur,'speed');assert(Math.abs(p(500,.2,.8,.5,true).dur-mid.dur)<.003,'reverse');
  assert(mid.curve[0]<mid.curve[95]&&p(600,.88,.2).curve[0]>.8,'pitch');assert(p(433,.11,.12,.9).curve[48]>.85,'upDown');
- if(width===372)demos=[fast.dur,mid.dur,slow.dur,hz(mid.curve[0]),hz(mid.curve[96])];
+ if(width===372)demos=[fast.dur,mid.dur,slow.dur,mid.curve[0],mid.curve[96]];
 }
 for(let k=0;k<3;k++)for(let dur of [.185,.3,.42,.65,1,1.36])for(let curve of [[0,0],[.45,.36],[1,1],[0,1],[1,0],[.7,.15,.88],[1,.05,.93,.2,.95]]) {
- let b=say(k,{dur,curve}),mx=0,m=0;for(let a of b){mx=Math.max(mx,Math.abs(a));m+=a*a}
+ let b=makeVoice(k,{dur,curve}),mx=0,m=0;for(let a of b){mx=Math.max(mx,Math.abs(a));m+=a*a}
  assert(b.length===Math.round(dur*24000),'duration');assert(mx<.95&&m/b.length>.006,'gain');assert(b[0]===0&&b[b.length-1]===0,'click');count++;
 }
 for(let s of scenes){
@@ -26,19 +26,31 @@ for(let s of scenes){
 }
 return {assertions:n,audios:count,ex:demos}}
 const start=head.replace('(function(){','return (function(){');
-const engine=new Function(start+'return {stroke,scenes,hz,say,repitch,analyze,bank};})();')();
-if(!head.includes('const bakedVoice = null;')&&!engine.bank)throw Error('Could not analyze voice files.');
+const engine=new Function(start+'return {stroke,scenes,makeVoice,trackFor,CAST,toDemo};})();')();
+const verify=require('node:assert/strict');
 console.log(checkEngine(engine));
-let count=0;
+let count=0,originals=0;
+for(const [j,scene] of engine.scenes.entries())for(const [version,take] of scene.takes.entries()){
+ for(const [k,p] of engine.toDemo(take).entries()){
+  const track=engine.trackFor(j,k,version),data=engine.makeVoice(k,p,j);
+  verify.equal(track.actor,engine.CAST[j]);verify.equal(track.version,version);
+  verify.equal(data.sync.source,version);verify(data.sync.untuned);
+  verify(data.length>=track.x.length);
+  // Interior samples must be exactly the source, with only the shared gain.
+  for(let n=62;n<track.x.length-95;n++)verify.equal(data[n],Math.fround(track.x[n]*.86));
+  verify(data.slice(track.x.length).every(x=>x===0));
+  originals++
+ }
+}
+verify.equal(originals,108);
 for(let k=0;k<3;k++){
- const track=engine.bank?engine.bank[0][k]:engine.analyze(engine.say(k,{curve:[.5,.55,.48],dur:.51}),k);
  for(let curve of [[0,0],[.5,.5],[1,1],[0,1],[1,0],[.15,.94,.04,.83]])for(let dur of [.185,.37,.81,1.36]){
-  const b=engine.repitch(track,{curve,dur});
+  const b=engine.makeVoice(k,{curve,dur});
   if(b.some(t=>!Number.isFinite(t)||Math.abs(t)>1)||b.length!==Math.round(dur*24000)||b.reduce((sum,n)=>sum+n*n,0)/b.length<.005)throw Error('Bad voice');
   count++;
  }
 }
-console.log({resynthesized:count,baked:!!engine.bank});
+console.log({resynthesized:count,originals});
 function advanced(api){
  const {stroke,scenes}=api;
  const must=(v,name)=>{if(!v)throw Error(name)};
